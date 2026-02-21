@@ -1,0 +1,57 @@
+name: Build and Attest Container
+
+on:
+  push:
+    branches: [ "main" ]
+
+env:
+  PROJECT_ID: homestudio-01
+  REGION: asia-northeast1
+  REPO_NAME: test
+  IMAGE_NAME: nginx-sample
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write    # 署名用のIDトークン発行に必要
+      contents: read     # リポジトリ読み取り
+      attestations: write # 署名データの書き込みに必要
+      packages: write    # (必要に応じて)
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 1. Google Cloud 認証 (Workload Identity Federation)
+      - id: auth
+        name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          # GitHub Variables から WIF の Provider 名と Service Account Email を読み込む
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      # 2. Artifact Registry へのログイン設定
+      - name: Login to Artifact Registry
+        run: |
+          gcloud auth configure-docker ${REGION}-docker.pkg.dev
+
+      # 3. コンテナイメージのビルドとプッシュ
+      - name: Build and Push
+        id: push-step
+        run: |
+          IMAGE_URL="${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPO_NAME}/${IMAGE_NAME}:latest"
+          docker build -t "$IMAGE_URL" .
+          docker push "$IMAGE_URL"
+          
+          # 署名ステップに渡すためにイメージのダイジェスト値を取得
+          echo "image_digest=$(docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE_URL")" >> $GITHUB_OUTPUT
+
+      # 4. コンテナイメージへの署名（Attestation）付与
+      - name: Attest Build Provenance
+        uses: actions/attest-build-provenance@v1
+        with:
+          subject-name: ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPO_NAME }}/${{ env.IMAGE_NAME }}
+          subject-digest: ${{ steps.push-step.outputs.image_digest }}
+          push-to-registry: true
