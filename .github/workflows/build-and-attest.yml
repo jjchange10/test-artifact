@@ -44,9 +44,10 @@ jobs:
           IMAGE_URL="${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPO_NAME}/${IMAGE_NAME}:latest"
           docker build -t "$IMAGE_URL" .
           docker push "$IMAGE_URL"
-          
-          # 署名ステップに渡すためにイメージのダイジェスト値を取得
-          echo "image_digest=$(docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE_URL")" >> $GITHUB_OUTPUT
+
+          # 署名ステップに渡すためにイメージのダイジェスト値を取得 (sha256:xxx 形式)
+          DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE_URL" | cut -d@ -f2)
+          echo "image_digest=${DIGEST}" >> $GITHUB_OUTPUT
 
       # 4. コンテナイメージへの署名（Attestation）付与
       - name: Attest Build Provenance
