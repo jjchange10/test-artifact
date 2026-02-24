@@ -1,4 +1,4 @@
 FROM nginx:alpine
 
 # シンプルな検証用ファイルを追加
-RUN echo "Hello Artifact Registry TEST" > /usr/share/nginx/html/index.html
+RUN echo "Hello Artifact Registry" > /usr/share/nginx/html/index.html
