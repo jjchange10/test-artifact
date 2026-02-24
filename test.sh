@@ -1,9 +1,9 @@
-export PROJECT_ID="homestudio-01"
+export PROJECT_ID="test-kose-460406"
 export REGION="asia-northeast1"
 export REPO_NAME="test"
 export SA_NAME="github-actions-sa"
-export POOL_NAME="github-actions-pool"
-export PROVIDER_NAME="github-actions-provider"
+export POOL_NAME="gh-actions-wif-pool"
+export PROVIDER_NAME="github-provider"
 # ⚠️ ここをご自身のGitHubリポジトリ名に変更してください (例: koseryouta/artifact-veriry)
 export GITHUB_REPO="jjchange10/test-artifact"
 

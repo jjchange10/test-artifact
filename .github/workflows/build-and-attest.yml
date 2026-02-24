@@ -5,7 +5,7 @@ on:
     branches: [ "main" ]
 
 env:
-  PROJECT_ID: homestudio-01
+  PROJECT_ID: test-kose-460406
   REGION: asia-northeast1
   REPO_NAME: test
   IMAGE_NAME: nginx-sample
